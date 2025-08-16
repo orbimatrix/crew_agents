@@ -76,6 +76,7 @@ The system uses Gemini 2.0 Flash with the following settings:
 
 ### 1. Blog Generation
 
+#### **Command Line Interface**
 Run the blog generation system:
 
 ```bash
@@ -88,6 +89,22 @@ python blogs_agent.py
 ```python
 response = crew.kickoff(inputs={"topic": "Your custom topic here"})
 ```
+
+#### **Web Interface (Gradio App)**
+Launch the beautiful web interface:
+
+```bash
+python gradio_app.py
+```
+
+**Features**:
+- User-friendly web interface
+- Real-time progress tracking
+- Beautiful markdown output
+- Example topics for inspiration
+- Responsive design
+
+**Access**: Open your browser and go to `http://localhost:7860`
 
 **Output**: A well-researched, 250-word blog post with:
 - Engaging hook
@@ -127,9 +144,11 @@ python emailAgent/agent_tool.py
 
 ```
 crew_agents/
-├── blogs_agent.py          # Main blog generation system
+├── blogs_agent.py          # Main blog generation system (CLI)
+├── gradio_app.py           # Web interface for blog generation
 ├── main.py                 # Entry point (placeholder)
 ├── pyproject.toml         # Project configuration and dependencies
+├── requirements.txt        # Python dependencies
 ├── emailAgent/            # Email enhancement module
 │   ├── email_agent.py     # Basic email optimization
 │   └── agent_tool.py      # Advanced email tools
@@ -163,12 +182,14 @@ crew_agents/
 
 ## 🚧 Future Enhancements
 
-- [ ] Streamlit web interface for user interaction
+- [x] Gradio web interface for user interaction ✅
 - [ ] Additional agent types (Editor, SEO Specialist, etc.)
 - [ ] Content scheduling and publishing automation
 - [ ] Multi-language support
 - [ ] Advanced content analytics
 - [ ] Integration with CMS platforms
+- [ ] Email agent web interface
+- [ ] Content export options (PDF, Word, etc.)
 
 ## 🤝 Contributing
 
@@ -191,7 +212,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 For questions, issues, or contributions:
-- Open an issue on GitHub
+- Open an issue on Gitlab
 - Check the CrewAI documentation
 - Review the project structure and examples
 
