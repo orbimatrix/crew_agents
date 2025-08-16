@@ -19,14 +19,20 @@ A sophisticated multi-agent system built with CrewAI that demonstrates the power
 - **Jargon Expansion**: Automatically expands abbreviations (AI, ML, NLP, etc.)
 - **Gen-Z Term Expansion**: Modernizes informal language for professional contexts
 
+### ⚙️ Configuration Management
+- **YAML-Based Configuration**: Declarative agent and task definitions
+- **Modular Design**: Easy to modify agents and tasks without code changes
+- **Environment Separation**: Clean separation of configuration and implementation
+
 ## 🛠️ Technology Stack
 
 - **Python 3.12+**: Modern Python with advanced features
-- **CrewAI**: Multi-agent orchestration framework
+- **CrewAI**: Multi-agent orchestration framework with YAML configuration support
 - **Gemini 2.0 Flash**: Google's latest AI model for natural language processing
 - **SerperDev**: Web search and research capabilities
 - **Website Search Tool**: RAG-enabled web content analysis
-- **Streamlit**: Web application framework (planned integration)
+- **ChromaDB**: Vector database for RAG functionality
+- **Gradio**: Web application framework for user interaction
 
 ## 📋 Prerequisites
 
@@ -62,6 +68,46 @@ A sophisticated multi-agent system built with CrewAI that demonstrates the power
 
 ## 🔧 Configuration
 
+### YAML-Based Configuration System
+
+The project also uses a declarative YAML configuration system that separates agent and task definitions from the implementation code.
+
+#### **Agents Configuration** (`config/agents.yaml`)
+```yaml
+research_agent:
+  llm: gemini/gemini-2.0-flash
+  role: >
+      A Senior research specialist.
+  goal: >
+    Research interesting 4-5 facts about the topic: {topic}
+  backstory: >
+    You are a highly skilled research assistant that can research the web and provide the factual data
+
+writer_agent:
+  llm: gemini/gemini-2.0-flash
+  role: >
+    A creative writer.
+  goal: >
+    Write a 250 words blog using the research on {topic} and must be a casual tone
+  backstory: >
+    You are a highly skilled writer assistant that can write a blog post about the topic
+```
+
+#### **Tasks Configuration** (`config/tasks.yaml`)
+```yaml
+research_task:
+  description: >
+    Research interesting 4-5 facts about the topic: {topic}
+  expected_output: >
+    A bullet point list of 4-5 facts about the topic
+
+writer_task:
+  description: >
+    Write a 250 words blog using the research on {topic} and must be a casual tone
+  expected_output: >
+    Blog post
+```
+
 ### API Keys Setup
 - **Google Gemini**: Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
 - **SerperDev**: Sign up at [SerperDev](https://serper.dev/) for web search capabilities
@@ -76,11 +122,29 @@ The system uses Gemini 2.0 Flash with the following settings:
 
 ### 1. Blog Generation
 
-#### **Command Line Interface**
-Run the blog generation system:
+#### **YAML-Based Configuration (Recommended)**
+Use the new declarative configuration system:
 
 ```bash
-python blogs_agent.py
+python agent_yaml.py
+```
+
+**Features**:
+- Clean separation of concerns
+- Easy to modify agents and tasks
+- No code changes needed for configuration updates
+- Uses `@CrewBase`, `@agent`, `@task`, and `@crew` decorators
+
+**Custom Topic**: Modify the topic in the main section:
+```python
+response = crew.blog_crew().kickoff(inputs={"topic": "Your custom topic here"})
+```
+
+#### **Legacy Command Line Interface**
+Run the original blog generation system:
+
+```bash
+python BlogsAgent/blogs_agent.py
 ```
 
 **Default Topic**: "How Agriculture can be changed by AGI"
@@ -94,7 +158,7 @@ response = crew.kickoff(inputs={"topic": "Your custom topic here"})
 Launch the beautiful web interface:
 
 ```bash
-python gradio_app.py
+python gradio_app/app.py
 ```
 
 **Features**:
@@ -144,21 +208,33 @@ python emailAgent/agent_tool.py
 
 ```
 crew_agents/
-├── blogs_agent.py          # Main blog generation system (CLI)
-├── gradio_app.py           # Web interface for blog generation
+├── agent_yaml.py           # Main YAML-based configuration system (NEW)
 ├── main.py                 # Entry point (placeholder)
 ├── pyproject.toml         # Project configuration and dependencies
 ├── requirements.txt        # Python dependencies
+├── uv.lock                # UV dependency lock file
+├── config/                # Configuration directory (NEW)
+│   ├── agents.yaml        # Agent definitions in YAML format
+│   └── tasks.yaml         # Task definitions in YAML format
+├── BlogsAgent/            # Blog-related components
+│   └── blogs_agent.py     # Legacy blog generation system
+├── gradio_app/            # Web interface module
+│   └── app.py             # Gradio web application
 ├── emailAgent/            # Email enhancement module
 │   ├── email_agent.py     # Basic email optimization
 │   └── agent_tool.py      # Advanced email tools
-├── BlogsAgent/            # Blog-related components (planned)
 ├── db/                    # Database storage (Chroma vector DB)
 │   └── chroma.sqlite3     # Vector database file
 └── README.md              # This file
 ```
 
 ## 🔍 How It Works
+
+### YAML-Based Configuration System
+1. **Configuration Loading**: CrewAI automatically loads agent and task configurations from YAML files
+2. **Decorator Pattern**: Uses `@CrewBase`, `@agent`, `@task`, and `@crew` decorators for clean code organization
+3. **Dynamic Agent Creation**: Agents are created based on YAML configurations at runtime
+4. **Separation of Concerns**: Configuration changes don't require code modifications
 
 ### Blog Generation Process
 1. **Research Phase**: Research Specialist Agent searches the web for relevant facts
@@ -179,10 +255,13 @@ crew_agents/
 - **Professional Communication**: Email optimization for business
 - **Educational Content**: Research-based learning materials
 - **SEO Content**: Web-optimized articles with current information
+- **RAG Applications**: Vector database storage for web content retrieval
 
 ## 🚧 Future Enhancements
 
+- [x] YAML-based configuration system ✅
 - [x] Gradio web interface for user interaction ✅
+- [x] ChromaDB integration for RAG functionality ✅
 - [ ] Additional agent types (Editor, SEO Specialist, etc.)
 - [ ] Content scheduling and publishing automation
 - [ ] Multi-language support
@@ -190,6 +269,26 @@ crew_agents/
 - [ ] Integration with CMS platforms
 - [ ] Email agent web interface
 - [ ] Content export options (PDF, Word, etc.)
+- [ ] Configuration validation and error handling
+- [ ] Multiple configuration profiles (dev, staging, prod)
+
+## 🔧 Development
+
+### Adding New Agents
+1. **Update `config/agents.yaml`** with new agent definition
+2. **Add agent method** in your crew class with `@agent` decorator
+3. **No code changes needed** for configuration updates
+
+### Adding New Tasks
+1. **Update `config/tasks.yaml`** with new task definition
+2. **Add task method** in your crew class with `@task` decorator
+3. **Link tasks** in the `@crew` method
+
+### Configuration Best Practices
+- Use descriptive names for agents and tasks
+- Keep configurations focused and single-purpose
+- Use YAML multi-line syntax (`>`) for long text
+- Reference variables using `{variable_name}` syntax
 
 ## 🤝 Contributing
 
@@ -208,6 +307,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [CrewAI](https://github.com/joaomdmoura/crewAI) for the multi-agent framework
 - [Google Gemini](https://ai.google.dev/) for advanced language models
 - [SerperDev](https://serper.dev/) for web search capabilities
+- [ChromaDB](https://www.trychroma.com/) for vector database functionality
 
 ## 📞 Support
 
